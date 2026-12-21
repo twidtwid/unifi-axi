@@ -1,9 +1,8 @@
 """No real identifiers in the repository.
 
-Reads `.pii-denylist` at the repo root (untracked and gitignored: one term per
-line, `#` comments) and fails if any term appears in a file git would commit.
-Matching is case-insensitive and on word boundaries, so a name such as `Ann`
-does not match inside `channel`. Skips when the denylist is absent (CI).
+Check personal home paths in every checkout. A local, gitignored
+`.pii-denylist` adds one term per line, ignoring `#` comments.
+Word boundaries keep a name such as `Ann` from matching inside `channel`.
 """
 
 from __future__ import annotations
@@ -27,14 +26,18 @@ def repo_files() -> list[Path]:
 
 
 def terms() -> list[str]:
+    if not DENYLIST.is_file():
+        return []
     lines = DENYLIST.read_text().splitlines()
     return [t.strip() for t in lines if t.strip() and not t.lstrip().startswith("#")]
 
 
-@unittest.skipUnless(DENYLIST.is_file(), "no .pii-denylist (local-only check)")
+@unittest.skipUnless((ROOT / ".git").exists() or DENYLIST.is_file(), "requires a checkout or local denylist")
 class PiiTests(unittest.TestCase):
-    def test_no_denylisted_identifier_in_any_committable_file(self):
-        rx = re.compile("|".join(rf"(?<![A-Za-z0-9]){re.escape(t)}(?![A-Za-z0-9])" for t in terms()), re.I)
+    def test_no_personal_path_or_denylisted_identifier_in_any_committable_file(self):
+        patterns = [r"/(?:Users|home)/[\w.-]+"]
+        patterns.extend(rf"(?<![A-Za-z0-9]){re.escape(t)}(?![A-Za-z0-9])" for t in terms())
+        rx = re.compile("|".join(patterns), re.I)
         hits = []
         for path in repo_files():
             if path == DENYLIST or not path.is_file():
@@ -44,9 +47,8 @@ class PiiTests(unittest.TestCase):
             except UnicodeDecodeError:
                 text = path.read_bytes().decode("latin-1")
             for n, line in enumerate(text.splitlines(), 1):
-                m = rx.search(line)
-                if m:
-                    hits.append(f"{path.relative_to(ROOT)}:{n}: {m.group(0)!r}")
+                if rx.search(line):
+                    hits.append(f"{path.relative_to(ROOT)}:{n}")
         self.assertEqual(hits, [])
 
     def test_denylist_is_ignored_by_git(self):

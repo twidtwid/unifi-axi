@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "unifi-axi"
-version = "0.1.2"
+version = "0.2.0"
 description = "Agent-ergonomic (AXI) Wi-Fi client and AP diagnosis for UniFi Network: client timelines, drops, on-device verify, firmware kickouts, guarded tx-power changes."
 readme = "README.md"
 license = "MIT"
@@ -36,7 +36,7 @@ dev = ["pytest>=7", "ruff>=0.5"]
 packages = ["src/unifi_axi"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "skills", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+include = ["src", "tests", "skills", "README.md", "CHANGELOG.md", "SECURITY.md", "LICENSE", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

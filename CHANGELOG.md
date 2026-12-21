@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- GitHub releases now ship a Python wheel and its SHA-256 checksum. The release workflow checks the tag against the tested wheel.
+- CI checks the wheel contents and metadata, then tests the installed wheel on Python 3.10 through 3.15.
+- The privacy tests check for personal home directory paths even without a local denylist.
+- Added [instructions for reporting security issues](SECURITY.md). CLI behavior is unchanged.
+
 ## 0.1.2
 
 - A key printed more than once (two `warn:` lines, e.g. `--insecure` with `set-power`) now prints as one `key[N]:` list, so strict TOON decoders accept it. The strict CI check covers `--insecure`.

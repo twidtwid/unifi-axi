@@ -23,7 +23,7 @@ from unittest import mock
 from unifi_axi import api, cli, clock, ssh
 
 FIXTURES = Path(__file__).parent / "fixtures"
-PASSWORD = "Tr0ub4dor-fixture-pw-Q7"
+PASSWORD = "test-placeholder-ssh-password"
 API_KEY = "test-placeholder-api-key"
 NOW = 1795143771  # 2026-11-19 19:02:51 PST, one minute after the stat/sta capture
 ALEX = "02:00:00:00:a0:01"  # "Alex iPhone"

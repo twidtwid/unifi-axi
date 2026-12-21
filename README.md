@@ -10,12 +10,22 @@ It is an [AXI](https://github.com/kunchenguid/axi): output is [TOON](https://too
 
 ## Install
 
+Download the wheel and its matching `.sha256` file from [GitHub Releases](https://github.com/twidtwid/unifi-axi/releases).
+For v0.2.0, run these commands in the download directory on Linux or macOS.
+
+```sh
+shasum -a 256 -c unifi_axi-0.2.0-py3-none-any.whl.sha256 &&
+  uv tool install ./unifi_axi-0.2.0-py3-none-any.whl
+unifi-axi --version  # 0.2.0
+```
+
+With pipx, use `pipx install ./unifi_axi-0.2.0-py3-none-any.whl`.
+For the latest development version, install from GitHub.
+
 ```sh
 uv tool install git+https://github.com/twidtwid/unifi-axi
 # or
 pipx install git+https://github.com/twidtwid/unifi-axi
-
-unifi-axi --version
 ```
 
 `ssh` must be on `PATH` for the commands that read the APs (`client`, `verify`, `kickout`, `set-power --confirm`).
@@ -310,11 +320,20 @@ Other models with Qualcomm radios (U7 family, E7) probably work. Older APs with 
 ## Development
 
 ```sh
-uv run --with pytest pytest -q
-uvx ruff check .
+UNIFI_AXI_TOON_STRICT=1 uv run pytest -q
+uv run ruff check .
+uv build --wheel
+uvx twine check --strict dist/*.whl
+uvx check-wheel-contents --src-dir src dist/*.whl
 ```
 
-Tests use synthetic fixtures only. `tests/test_pii.py` also greps the tree for real identifiers listed in a local, gitignored `.pii-denylist` (one term per line), and skips when that file is absent.
+Tests use synthetic fixtures only. The strict TOON check needs Node.js and `npx` to run the official decoder.
+In a Git checkout, `tests/test_pii.py` checks for personal home directory paths.
+Add sensitive names or identifiers to a local, gitignored `.pii-denylist` to check those too, one term per line.
+
+CI builds one wheel and tests that wheel on Python 3.10 through 3.15.
+Pushing a matching release tag such as `v0.2.0` runs CI and attaches the tested wheel and checksum to a GitHub release.
+See the [changelog](CHANGELOG.md) for release notes and the [security policy](SECURITY.md) for reporting instructions.
 
 ## License
 
